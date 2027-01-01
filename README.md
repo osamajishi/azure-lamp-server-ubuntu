@@ -1,124 +1,74 @@
-# Deploying a LAMP Stack on Azure using Ubuntu Server
+# Deploying a LAMP Stack on an Azure Ubuntu Virtual Machine
 
-Comprehensive infrastructure configuration detailing the deployment of a LAMP stack (Linux, Apache, MySQL, PHP 8.3) on an Azure Ubuntu Server 24.04 LTS virtual machine, including web server setup, database securing, and PHP environment validation.
+## Objective
 
----
+Deploy an Ubuntu Server virtual machine in Azure and install and validate a LAMP stack with Apache, MySQL, and PHP 8.3.
 
-## 1. Architecture & Provisioned Resources
+## Resources Created
 
-### Core Infrastructure Topology
+- Virtual machine `MyLAMPVM`, Standard B2s, Ubuntu 24.04 LTS, in East US
+- Virtual network `vnet-eastus-1` with address space `172.16.0.0/16`
+- Subnet `snet-eastus-1` with address prefix `172.16.0.0/24`
+- Public IP address `MyLAMPVM-ip`, static Standard IPv4 `20.102.70.179`
+- Network security group `MyLAMPVM-nsg` with inbound HTTP, HTTPS, and SSH rules
+- Network interface `mylampvm655` with private IP `172.16.0.4`
+- OS disk, 30 GB Standard SSD LRS
 
-| Resource Type | Resource Name | Specification / Tier | Region / Location |
-| :--- | :--- | :--- | :--- |
-| **Virtual Machine** | `MyLAMPVM` | Standard_B2s, Ubuntu 24.04 LTS (x64 Gen2) | East US |
-| **Virtual Network** | `vnet-eastus-1` | `172.16.0.0/16` (`snet-eastus-1`: `172.16.0.0/24`) | East US |
-| **Public IP Address** | `MyLAMPVM-ip` | Static Standard IPv4 (`20.102.70.179`) | East US |
-| **Network Security Group** | `MyLAMPVM-nsg` | Inbound Rules: HTTP (80), HTTPS (443), SSH (22) | East US |
-| **Network Interface** | `mylampvm655` | Dynamic Private IP (`172.16.0.4`) | East US |
-| **OS Disk** | `MyLAMPVM_OsDisk_1...` | 30 GB, Standard SSD LRS | East US |
+## Implementation
 
----
+### 1. Review the virtual machine
 
-### Provisioned Environment Validation
+Reviewed `MyLAMPVM` running Ubuntu Linux on Standard B2s with its public IP address.
 
-![Resource Group Inventory](images/resources.png)
+![Ubuntu virtual machine](images/01-ubuntu-virtual-machine.png)
 
-*Resource group overview confirming successful provisioning of the virtual machine, public IP address, network security group, network interface, OS disk, and virtual network.*
+### 2. Update the packages
 
----
+Connected over SSH and refreshed and upgraded the system packages with `sudo apt update` and `sudo apt upgrade`.
 
-![Ubuntu Server VM Overview](images/ubuntu-server-vm.png)
+![APT update](images/02-apt-update.png)
 
-*Virtual machine overview pane showing MyLAMPVM running Ubuntu Linux on Standard_B2s size with associated public IP.*
+![APT upgrade](images/03-apt-upgrade.png)
 
----
+### 3. Install Apache
 
-## 2. Step-by-Step Implementation
+Installed the Apache web server with `sudo apt install apache2` and opened the public IP address in a browser to confirm the Apache2 default page.
 
-### Step 1: Update Advanced Package Tool (APT) Repositories
+![Install Apache](images/04-install-apache.png)
 
-Connected via SSH to `MyLAMPVM` and refreshed the package index to retrieve information on the latest package versions.
+![Validate Apache](images/05-validate-apache.png)
 
-![Update Package Index](images/update.png)
+### 4. Install and secure MySQL
 
-*Executing apt update command to fetch updated package lists.*
+Installed MySQL Server with `sudo apt install mysql-server -y`, then ran `sudo mysql_secure_installation` to apply the security settings.
 
----
+![Install MySQL](images/06-install-mysql.png)
 
-### Step 2: Upgrade Operating System Packages
+![Secure MySQL](images/07-secure-mysql.png)
 
-Upgraded all installed system packages to their latest versions to ensure system stability and security patch coverage.
+### 5. Install PHP
 
-![Upgrade Packages](images/apt-upgrade.png)
+Installed PHP with the Apache module and MySQL driver using `sudo apt install php libapache2-mod-php php-mysql -y`, then created the `info.php` test page in `/var/www/html/`.
 
-*Running apt upgrade command to apply OS package updates.*
+![Install PHP](images/08-install-php.png)
 
----
+![Create PHP info page](images/09-create-php-info-page.png)
 
-### Step 3: Install Apache2 Web Server
+### 6. Review the deployed resources
 
-Installed the Apache HTTP server package using the package manager.
+Reviewed the resource group to confirm the virtual machine, public IP address, network security group, network interface, OS disk, and virtual network in East US.
 
-![Install Apache2](images/install-apache2.png)
+![Resource group resources](images/10-resource-group-resources.png)
 
-*Installing Apache2 web server on the Ubuntu instance.*
+## Validation
 
----
+Opened `http://20.102.70.179/info.php` in a browser. The PHP 8.3.6 configuration page rendered successfully, confirming Apache processes PHP and the LAMP stack is complete.
 
-### Step 4: Validate Apache Web Server Operation
+![Validate PHP](images/11-validate-php.png)
 
-Navigated to the public IP address (`20.102.70.179`) in a web browser to verify default page delivery over port 80.
+## Key Learnings
 
-![Validate Apache Default Page](images/validate-apache2.png)
-
-*Successful HTTP request validation confirming the operation of Apache2 Default Page.*
-
----
-
-### Step 5: Install MySQL Relational Database Management System
-
-Installed MySQL Server to provide database services for the LAMP stack.
-
-![Install MySQL Server](images/install-sql-php.png)
-
-*Deploying MySQL Server database engine.*
-
----
-
-### Step 6: Secure MySQL Installation
-
-Ran the security script to configure root password security, remove anonymous accounts, and disallow remote root login.
-
-![Secure MySQL Installation](images/secure-installation.png)
-
-*Executing mysql_secure_installation script to apply security hardening.*
-
----
-
-### Step 7: Install PHP and Web Server Integration Modules
-
-Installed PHP 8.3 along with the Apache module (`libapache2-mod-php`) and MySQL database driver (`php-mysql`).
-
-![Install PHP and Modules](images/install-libapache2.png)
-
-*Installing PHP interpreter and required Apache and MySQL integration libraries.*
-
----
-
-### Step 8: Create PHP Test Page
-
-Generated an `info.php` script inside the web root directory `/var/www/html/` to display system and configuration details.
-
-![Create PHP Info File](images/create-php-test-file.png)
-
-*Writing PHP info script to the default document root.*
-
----
-
-### Step 9: Verify PHP Configuration and Processing
-
-Accessed `http://20.102.70.179/info.php` in the browser to confirm that Apache correctly processes PHP scripts and renders module outputs.
-
-![Validate PHP Info Page](images/validate-php-file.png)
-
-*Successful rendering of PHP Version 8.3.6 configuration page confirming complete LAMP stack deployment.*
+- Ubuntu package management with APT over SSH
+- Installing and validating the Apache web server
+- Installing and securing MySQL Server
+- PHP integration with Apache and MySQL
